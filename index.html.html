@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>أقرأ وأكتشف</title>
+  <!-- خط عربي واضح ومريح للقراءة (Tajawal) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
+  <!-- مكتبة Tailwind CSS للتنسيق المتجاوب -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* إعدادات الخط والتباعد المريحة لعسر القراءة */
+    :root {
+      --bg-calm: #FAF8F3;
+      --card-bg: #FFFFFF;
+      --text-main: #1E293B;
+      --text-soft: #475569;
+      --primary: #0F766E;
+      --primary-hover: #0D9488;
+      --accent-warm: #F59E0B;
+      --font-scale: 1;
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: var(--bg-calm);
+      color: var(--text-main);
+      word-spacing: 0.14em;
+      line-height: 1.75;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* تكبير الخط عند تفعيل وضع الخط الأكبر */
+    body.large-text {
+      --font-scale: 1.15;
+    }
+
+    .scaled-title {
+      font-size: calc(1.85rem * var(--font-scale));
+    }
+
+    .scaled-word {
+      font-size: calc(2.75rem * var(--font-scale));
+      letter-spacing: 0.02em;
+    }
+
+    .scaled-syllable {
+      font-size: calc(2rem * var(--font-scale));
+    }
+
+    .scaled-body {
+      font-size: calc(1.2rem * var(--font-scale));
+    }
+
+    /* حركات ناعمة ومشجعة غير مشتتة */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes starBounce {
+      0% { transform: scale(0) rotate(-25deg); opacity: 0; }
+      60% { transform: scale(1.25) rotate(10deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.35); }
+      50% { transform: scale(1.04); box-shadow: 0 0 0 12px rgba(15, 118, 110, 0); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.35s ease-out forwards;
+    }
+
+    .animate-star {
+      animation: starBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .speaking-active {
+      animation: gentlePulse 1.1s infinite;
+      border-color: #0F766E !important;
+      background-color: #CCFBF1 !important;
+    }
+
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    /* تحسين لمس الأزرار على الأجهزة اللوحية */
+    .btn-touch {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+    }
+    .btn-touch:active {
+      transform: scale(0.96);
+    }
+
+    /* ألوان مقاطع صوتية هادئة ومتميزة بصرياً */
+    .syl-0 { background-color: #E0F2FE; border-color: #7DD3FC; color: #0369A1; }
+    .syl-1 { background-color: #FEF3C7; border-color: #FCD34D; color: #B45309; }
+    .syl-2 { background-color: #DCFCE7; border-color: #86EFAC; color: #15803D; }
+    .syl-3 { background-color: #F3E8FF; border-color: #D8B4FE; color: #7E22CE; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- الشريط العلوي (شريط التقدم، النجوم، وأدوات مساعدة للقراءة) -->
+  <header id="top-bar" class="hidden w-full bg-white/90 backdrop-blur border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- العنوان المصغر -->
+      <div class="flex items-center gap-2">
+        <button id="home-btn" class="btn-touch p-2 rounded-xl bg-teal-50 text-teal-800 hover:bg-teal-100 font-bold text-sm flex items-center gap-1.5" title="الصفحة الرئيسية">
+          <span>🏠</span>
+          <span class="hidden sm:inline">أقرأ وأكتشف</span>
+        </button>
+      </div>
+
+      <!-- شريط التقدم -->
+      <div class="flex-1 max-w-xs mx-2">
+        <div class="flex justify-between text-xs font-bold text-slate-500 mb-1">
+          <span id="step-label">النشاط 1</span>
+          <span id="step-percent">0%</span>
+        </div>
+        <div class="w-full h-3 bg-stone-200 rounded-full overflow-hidden">
+          <div id="progress-fill" class="h-full bg-teal-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- النجوم + أدوات المساعدة (سرعة الصوت وحجم الخط) -->
+      <div class="flex items-center gap-2">
+        <!-- عداد النجوم -->
+        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-2xl">
+          <span class="text-xl leading-none">⭐</span>
+          <span id="star-count" class="font-extrabold text-amber-700 text-lg leading-none">0</span>
+        </div>
+
+        <!-- زر سرعة النطق -->
+        <button id="speed-toggle" class="btn-touch px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-sm font-bold border border-stone-200" title="تغيير سرعة النطق">
+          🐢 بطيء
+        </button>
+
+        <!-- زر تكبير الخط -->
+        <button id="font-toggle" class="btn-touch px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-sm font-bold border border-stone-200" title="تكبير حجم الخط">
+          أ+
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- منطقة المحتوى الرئيسي -->
+  <main id="app-container" class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center">
+    <!-- يتم توليد الشاشات هنا ديناميكياً -->
+  </main>
+
+  <!-- إشعار لطيف عائم (بديل آمن بدون alert) -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toast-msg" class="bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-lg font-bold text-base text-center"></div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. الرسومات التوضيحية (SVG) المصممة بألوان هادئة وواضحة
+     * =========================================================================
+     */
+    const SVGs = {
+      welcome: `
+        <svg viewBox="0 0 220 170" class="w-48 h-36 sm:w-56 sm:h-44 mx-auto animate-float" aria-label="كتاب مفتوح ونجوم">
+          <circle cx="110" cy="88" r="72" fill="#E6F4F1" />
+          <!-- نجوم صغيرة -->
+          <path d="M46 42 l4 9 10 1 -7 7 2 10 -9-5 -9 5 2-10 -7-7 10-1z" fill="#FBBF24"/>
+          <path d="M174 36 l3 7 8 1 -6 5 2 8 -7-4 -7 4 2-8 -6-5 8-1z" fill="#34D399"/>
+          <circle cx="182" cy="112" r="5" fill="#F472B6" opacity="0.7"/>
+          <circle cx="38" cy="115" r="4" fill="#60A5FA" opacity="0.7"/>
+          <!-- كتاب مفتوح -->
+          <path d="M48 118 Q78 104 110 116 L110 66 Q78 54 48 68 Z" fill="#FFFFFF" stroke="#0F766E" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M172 118 Q142 104 110 116 L110 66 Q142 54 172 68 Z" fill="#F0FDFA" stroke="#0F766E" stroke-width="4" stroke-linejoin="round"/>
+          <!-- خطوط الصفحات -->
+          <line x1="62" y1="80" x2="96" y2="80" stroke="#94A3B8" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="62" y1="93" x2="96" y2="93" stroke="#94A3B8" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="124" y1="80" x2="158" y2="80" stroke="#14B8A6" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="124" y1="93" x2="150" y2="93" stroke="#14B8A6" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- شريط فاصل -->
+          <path d="M110 116 L110 138 L103 132 L96 138 L96 113" fill="#F59E0B"/>
+        </svg>
+      `,
+      kitab: `
+        <svg viewBox="0 0 180 140" class="w-40 h-32 sm:w-44 sm:h-36 mx-auto" aria-label="صورة كتاب">
+          <rect x="20" y="14" width="140" height="112" rx="24" fill="#E0F2FE" />
+          <!-- غلاف الكتاب -->
+          <rect x="46" y="28" width="88" height="84" rx="10" fill="#0284C7" stroke="#0369A1" stroke-width="3.5"/>
+          <!-- كعب الكتاب -->
+          <rect x="116" y="28" width="18" height="84" rx="4" fill="#0369A1"/>
+          <!-- صفحات جانبية -->
+          <path d="M52 104 L126 104 L126 112 L52 112 Z" fill="#F8FAFC"/>
+          <!-- مربع العنوان على الغلاف -->
+          <rect x="58" y="44" width="46" height="28" rx="6" fill="#FEF3C7"/>
+          <line x1="66" y1="54" x2="96" y2="54" stroke="#B45309" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="72" y1="64" x2="90" y2="64" stroke="#B45309" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- نجمة لطيفة -->
+          <circle cx="81" cy="87" r="7" fill="#38BDF8"/>
+        </svg>
+      `,
+      madrasa: `
+        <svg viewBox="0 0 180 140" class="w-40 h-32 sm:w-44 sm:h-36 mx-auto" aria-label="صورة مدرسة">
+          <rect x="20" y="14" width="140" height="112" rx="24" fill="#FEF3C7" />
+          <!-- المبنى الرئيسي -->
+          <rect x="44" y="56" width="92" height="58" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="3.5"/>
+          <!-- السقف المثلث -->
+          <polygon points="38,58 90,26 142,58" fill="#F59E0B" stroke="#B45309" stroke-width="3.5" stroke-linejoin="round"/>
+          <!-- علم صغير -->
+          <line x1="90" y1="26" x2="90" y2="14" stroke="#78350F" stroke-width="3" stroke-linecap="round"/>
+          <path d="M90 15 L106 20 L90 25 Z" fill="#10B981"/>
+          <!-- الباب -->
+          <path d="M78 114 L78 86 Q90 78 102 86 L102 114 Z" fill="#0F766E"/>
+          <!-- النوافذ -->
+          <rect x="54" y="72" width="16" height="16" rx="4" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/>
+          <rect x="110" y="72" width="16" height="16" rx="4" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/>
+          <!-- ساعة المدرسة -->
+          <circle cx="90" cy="48" r="8" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
+          <line x1="90" y1="48" x2="90" y2="43" stroke="#B45309" stroke-width="2" stroke-linecap="round"/>
+          <line x1="90" y1="48" x2="94" y2="48" stroke="#B45309" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      `,
+      hadiqa: `
+        <svg viewBox="0 0 180 140" class="w-40 h-32 sm:w-44 sm:h-36 mx-auto" aria-label="صورة حديقة">
+          <rect x="20" y="14" width="140" height="112" rx="24" fill="#DCFCE7" />
+          <!-- الشمس -->
+          <circle cx="136" cy="36" r="12" fill="#FBBF24"/>
+          <!-- الأرض الخضراء -->
+          <path d="M20 100 Q90 86 160 100 L160 112 Q160 126 146 126 L34 126 Q20 126 20 112 Z" fill="#4ADE80"/>
+          <!-- شجرة -->
+          <rect x="54" y="68" width="12" height="36" rx="4" fill="#92400E"/>
+          <circle cx="60" cy="56" r="22" fill="#16A34A"/>
+          <circle cx="48" cy="62" r="14" fill="#22C55E"/>
+          <circle cx="72" cy="62" r="14" fill="#22C55E"/>
+          <!-- أزهار جميلة -->
+          <line x1="108" y1="102" x2="108" y2="82" stroke="#15803D" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="108" cy="78" r="7" fill="#F472B6"/>
+          <circle cx="108" cy="78" r="3" fill="#FEF08A"/>
+
+          <line x1="132" y1="104" x2="132" y2="86" stroke="#15803D" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="132" cy="82" r="6.5" fill="#A78BFA"/>
+          <circle cx="132" cy="82" r="2.8" fill="#FEF08A"/>
+        </svg>
+      `,
+      samaka: `
+        <svg viewBox="0 0 180 140" class="w-40 h-32 sm:w-44 sm:h-36 mx-auto" aria-label="صورة سمكة">
+          <rect x="20" y="14" width="140" height="112" rx="24" fill="#E0F2FE" />
+          <!-- فقاعات ماء -->
+          <circle cx="44" cy="44" r="5" fill="#FFFFFF" opacity="0.85"/>
+          <circle cx="56" cy="34" r="3.5" fill="#FFFFFF" opacity="0.85"/>
+          <!-- ذيل السمكة -->
+          <path d="M118 72 L144 50 L140 72 L144 94 Z" fill="#FB923C" stroke="#EA580C" stroke-width="3" stroke-linejoin="round"/>
+          <!-- زعانف -->
+          <path d="M78 48 Q92 34 102 52 Z" fill="#FDBA74" stroke="#EA580C" stroke-width="2.5"/>
+          <path d="M84 92 Q94 108 104 90 Z" fill="#FDBA74" stroke="#EA580C" stroke-width="2.5"/>
+          <!-- جسم السمكة -->
+          <ellipse cx="86" cy="72" rx="38" ry="24" fill="#F97316" stroke="#C2410C" stroke-width="3.5"/>
+          <!-- خطوط زخرفية -->
+          <path d="M88 50 Q80 72 88 94" fill="none" stroke="#FED7AA" stroke-width="4" stroke-linecap="round"/>
+          <path d="M102 54 Q96 72 102 90" fill="none" stroke="#FED7AA" stroke-width="4" stroke-linecap="round"/>
+          <!-- عين وابتسامة -->
+          <circle cx="64" cy="67" r="5.5" fill="#FFFFFF"/>
+          <circle cx="63" cy="67" r="2.8" fill="#1E293B"/>
+          <path d="M52 78 Q58 84 65 79" fill="none" stroke="#7C2D12" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      `,
+      trophy: `
+        <svg viewBox="0 0 180 150" class="w-44 h-36 mx-auto animate-float" aria-label="كأس الإنجاز">
+          <circle cx="90" cy="75" r="64" fill="#FEF3C7"/>
+          <!-- نجوم محيطة -->
+          <path d="M34 44 l3 7 8 1 -6 5 2 8 -7-4 -7 4 2-8 -6-5 8-1z" fill="#F59E0B"/>
+          <path d="M146 44 l3 7 8 1 -6 5 2 8 -7-4 -7 4 2-8 -6-5 8-1z" fill="#10B981"/>
+          <!-- الكأس -->
+          <path d="M62 42 L118 42 L112 82 Q90 100 68 82 Z" fill="#FBBF24" stroke="#B45309" stroke-width="3.5" stroke-linejoin="round"/>
+          <!-- مقابض الكأس -->
+          <path d="M62 50 Q46 52 50 68 Q54 78 67 74" fill="none" stroke="#B45309" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M118 50 Q134 52 130 68 Q126 78 113 74" fill="none" stroke="#B45309" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- قاعدة الكأس -->
+          <rect x="84" y="90" width="12" height="18" fill="#D97706"/>
+          <rect x="66" y="106" width="48" height="12" rx="4" fill="#B45309"/>
+          <!-- نجمة على الكأس -->
+          <path d="M90 54 l3 7 7 1 -5 5 1 7 -6-3 -6 3 1-7 -5-5 7-1z" fill="#FFFBEB"/>
+        </svg>
+      `
+    };
+
+    /**
+     * =========================================================================
+     * 2. محرك الصوت (نطق عربي حقيقي عبر Web Speech API + مؤثرات صوتية لطيفة)
+     * =========================================================================
+     */
+    const AudioManager = {
+      arabicVoice: null,
+      speechRate: 0.75, // سرعة بطيئة وواضحة افتراضياً لدعم عسر القراءة
+      audioCtx: null,
+      sequenceTimer: null,
+      fallbackTimer: null,
+      speakDelayTimer: null,
+      currentUtterance: null, // الاحتفاظ بالمرجع يمنع توقف الصوت فجأة في Chrome
+      currentAudio: null,     // مشغل الصوت الاحتياطي عبر الإنترنت
+      hasShownNotice: false,
+
+      init() {
+        this.loadVoices();
+        if (window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
+          window.speechSynthesis.onvoiceschanged = () => this.loadVoices();
+        }
+      },
+
+      loadVoices() {
+        if (!window.speechSynthesis) return;
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices || !voices.length) return;
+        // البحث عن أفضل صوت عربي متاح في الجهاز
+        this.arabicVoice =
+          voices.find(v => v.lang.toLowerCase().startsWith('ar-sa')) ||
+          voices.find(v => v.lang.toLowerCase().startsWith('ar-eg')) ||
+          voices.find(v => v.lang.toLowerCase().startsWith('ar-ae')) ||
+          voices.find(v => v.lang.toLowerCase().startsWith('ar')) ||
+          voices.find(v => /arabic|عربي/i.test(v.name)) ||
+          null;
+      },
+
+      stopAll() {
+        if (this.sequenceTimer) {
+          clearTimeout(this.sequenceTimer);
+          this.sequenceTimer = null;
+        }
+        if (this.fallbackTimer) {
+          clearTimeout(this.fallbackTimer);
+          this.fallbackTimer = null;
+        }
+        if (this.speakDelayTimer) {
+          clearTimeout(this.speakDelayTimer);
+          this.speakDelayTimer = null;
+        }
+        if (this.currentAudio) {
+          try {
+            this.currentAudio.pause();
+            this.currentAudio.currentTime = 0;
+          } catch (e) {}
+          this.currentAudio = null;
+        }
+        if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch (e) {}
+        }
+      },
+
+      // مشغل النطق العربي عبر الإنترنت (يعمل تلقائياً عند عدم وجود صوت عربي مثبّت في الجهاز)
+      speakOnline(text, onEndCallback = null) {
+        const encoded = encodeURIComponent(text);
+        const urls = [
+          `https://translate.google.com/translate_tts?ie=UTF-8&tl=ar&client=tw-ob&q=${encoded}`,
+          `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=ar&q=${encoded}`
+        ];
+
+        let attempt = 0;
+        let finished = false;
+
+        const done = () => {
+          if (finished) return;
+          finished = true;
+          if (onEndCallback) onEndCallback();
+        };
+
+        const tryPlay = () => {
+          if (attempt >= urls.length) {
+            if (!this.hasShownNotice) {
+              this.hasShownNotice = true;
+              showToast('لم يتوفر صوت عربي على هذا المتصفح. جرّبي فتح الرابط في متصفح Edge أو على الهاتف/الآيباد.');
+            }
+            done();
+            return;
+          }
+
+          const audio = new Audio(urls[attempt]);
+          attempt++;
+          this.currentAudio = audio;
+          audio.playbackRate = Math.max(0.75, Math.min(1.0, this.speechRate + 0.1));
+
+          audio.onended = () => {
+            this.currentAudio = null;
+            done();
+          };
+
+          audio.onerror = () => {
+            this.currentAudio = null;
+            tryPlay();
+          };
+
+          const playPromise = audio.play();
+          if (playPromise !== undefined) {
+            playPromise.catch(() => {
+              this.currentAudio = null;
+              tryPlay();
+            });
+          }
+        };
+
+        tryPlay();
+      },
+
+      // نطق نص عربي واضح: يستخدم صوت الجهاز العربي إن وُجد، وإلا ينتقل تلقائياً للنطق عبر الإنترنت
+      speak(text, onEndCallback = null) {
+        const wasBusy =
+          window.speechSynthesis &&
+          (window.speechSynthesis.speaking || window.speechSynthesis.pending);
+
+        this.stopAll();
+        this.getAudioCtx(); // تنشيط الصوت في المتصفح عند تفاعل المستخدم
+
+        if (!this.arabicVoice) {
+          this.loadVoices();
+        }
+
+        // إذا لم يوجد صوت عربي مثبّت في الجهاز (شائع في Chrome على ويندوز)، نستخدم النطق عبر الإنترنت مباشرة
+        if (!window.speechSynthesis || !this.arabicVoice) {
+          this.speakOnline(text, onEndCallback);
+          return;
+        }
+
+        const startSpeaking = () => {
+          try {
+            if (window.speechSynthesis.paused) {
+              window.speechSynthesis.resume();
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            this.currentUtterance = utterance;
+            utterance.lang = this.arabicVoice.lang || 'ar-SA';
+            utterance.voice = this.arabicVoice;
+            utterance.rate = this.speechRate;
+            utterance.pitch = 1.02;
+            utterance.volume = 1;
+
+            let finished = false;
+            let started = false;
+
+            const done = () => {
+              if (finished) return;
+              finished = true;
+              if (this.fallbackTimer) {
+                clearTimeout(this.fallbackTimer);
+                this.fallbackTimer = null;
+              }
+              if (onEndCallback) onEndCallback();
+            };
+
+            const fallbackToOnline = () => {
+              if (finished) return;
+              finished = true;
+              if (this.fallbackTimer) {
+                clearTimeout(this.fallbackTimer);
+                this.fallbackTimer = null;
+              }
+              this.speakOnline(text, onEndCallback);
+            };
+
+            utterance.onstart = () => {
+              started = true;
+              if (this.fallbackTimer) {
+                clearTimeout(this.fallbackTimer);
+                this.fallbackTimer = null;
+              }
+            };
+
+            utterance.onend = done;
+            utterance.onerror = fallbackToOnline;
+
+            window.speechSynthesis.speak(utterance);
+
+            // إذا لم يبدأ صوت الجهاز خلال ثانية واحدة، ننتقل تلقائياً للصوت عبر الإنترنت
+            this.fallbackTimer = setTimeout(() => {
+              if (!started && !finished) {
+                fallbackToOnline();
+              }
+            }, 1100);
+          } catch (err) {
+            this.speakOnline(text, onEndCallback);
+          }
+        };
+
+        // تجنب خطأ Chrome المعروف عند استدعاء speak مباشرة بعد cancel
+        if (wasBusy) {
+          this.speakDelayTimer = setTimeout(startSpeaking, 60);
+        } else {
+          startSpeaking();
+        }
+      },
+
+      // نطق المقاطع بالتتابع مع تظليل كل مقطع بصرياً ونغمة إيقاعية لطيفة ثم نطق الكلمة كاملة
+      speakSyllablesSequence(syllables, fullWord, elementPrefix) {
+        this.stopAll();
+        let idx = 0;
+        const stepNotes = [440, 493.88, 523.25, 587.33];
+
+        const clearHighlights = () => {
+          syllables.forEach((_, i) => {
+            const el = document.getElementById(`${elementPrefix}-${i}`);
+            if (el) el.classList.remove('speaking-active');
+          });
+        };
+
+        const nextStep = () => {
+          clearHighlights();
+          if (idx < syllables.length) {
+            const el = document.getElementById(`${elementPrefix}-${idx}`);
+            if (el) el.classList.add('speaking-active');
+            this.playTone(stepNotes[idx % stepNotes.length], 0.12, 'sine', 0.08);
+            const speakText = syllables[idx].speak;
+            idx++;
+            this.speak(speakText, () => {
+              this.sequenceTimer = setTimeout(nextStep, 350);
+            });
+          } else {
+            // بعد الانتهاء من المقاطع، ننطق الكلمة كاملة
+            this.sequenceTimer = setTimeout(() => {
+              this.speak(fullWord);
+            }, 300);
+          }
+        };
+
+        nextStep();
+      },
+
+      // مؤثرات صوتية ناعمة مولّدة برمجياً (بدون روابط خارجية)
+      getAudioCtx() {
+        if (!this.audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) this.audioCtx = new AudioContextClass();
+        }
+        if (this.audioCtx && this.audioCtx.state === 'suspended') {
+          this.audioCtx.resume();
+        }
+        return this.audioCtx;
+      },
+
+      playTone(freq, duration = 0.15, type = 'sine', volume = 0.12) {
+        try {
+          const ctx = this.getAudioCtx();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(volume, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+        } catch (e) {}
+      },
+
+      playTap() {
+        this.playTone(520, 0.08, 'sine', 0.09);
+      },
+
+      playSuccess() {
+        this.playTone(523.25, 0.16, 'triangle', 0.14); // C5
+        setTimeout(() => this.playTone(659.25, 0.16, 'triangle', 0.14), 120); // E5
+        setTimeout(() => this.playTone(783.99, 0.28, 'triangle', 0.16), 240); // G5
+      },
+
+      playGentleRetry() {
+        // نغمة هادئة جداً ولطيفة غير مزعجة
+        this.playTone(330, 0.18, 'sine', 0.09);
+        setTimeout(() => this.playTone(293.66, 0.22, 'sine', 0.08), 160);
+      },
+
+      playCelebration() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => {
+          setTimeout(() => this.playTone(n, 0.28, 'triangle', 0.14), i * 140);
+        });
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 3. بيانات الأنشطة التعليمية (متدرجة الصعوبة ومضبوطة بالتشكيل)
+     * =========================================================================
+     */
+    const ACTIVITIES = [
+      {
+        id: 'explore-kitab',
+        type: 'explore',
+        label: 'أكتشف الكلمة',
+        title: 'استمعي وتعرّفي على كلمة «كِتاب»',
+        word: 'كِتَاب',
+        speakWord: 'كِتاب',
+        svg: 'kitab',
+        syllables: [
+          { display: 'كِـ', speak: 'كِ' },
+          { display: 'ـتَا', speak: 'تا' },
+          { display: 'ب', speak: 'بْ' }
+        ],
+        hint: 'اضغطي على كل مقطع ملون لسماع صوته، ثم اضغطي على زر «استمعي».'
+      },
+      {
+        id: 'build-madrasa',
+        type: 'build',
+        label: 'أركّب الكلمة',
+        title: 'رتّبي المقاطع لتكوين كلمة «مَدْرَسَة»',
+        word: 'مَدْرَسَة',
+        speakWord: 'مَدْرَسَة',
+        svg: 'madrasa',
+        syllables: [
+          { display: 'مَدْ', speak: 'مَدْ' },
+          { display: 'رَ', speak: 'رَ' },
+          { display: 'سَـ', speak: 'سَ' },
+          { display: 'ـة', speak: 'ة' }
+        ],
+        shuffledOrder: [2, 0, 3, 1]
+      },
+      {
+        id: 'mcq-hadiqa',
+        type: 'mcq',
+        label: 'أختار الإجابة',
+        title: 'ما المقاطع التي تكوّن كلمة «حَديقة»؟',
+        word: 'حَدِيقَة',
+        speakWord: 'حَدِيقَة',
+        svg: 'hadiqa',
+        options: [
+          {
+            parts: ['حَـ', 'ـدِيـ', 'ـقَـ', 'ـة'],
+            isCorrect: true
+          },
+          {
+            parts: ['حَدْ', 'يـ', 'ـقَـ', 'ـة'],
+            isCorrect: false
+          },
+          {
+            parts: ['حَـ', 'ـدِ', 'يـقْ', 'ـة'],
+            isCorrect: false
+          }
+        ],
+        retryHint: 'محاولة جميلة! لاحظي أن حرف المد «دِيـ» يكون معاً في مقطع واحد. جرّبي مرة أخرى 💛'
+      },
+      {
+        id: 'build-samaka',
+        type: 'build',
+        label: 'نشاط إضافي 1',
+        title: 'رتّبي المقاطع لتكوين كلمة «سَمَكَة»',
+        word: 'سَمَكَة',
+        speakWord: 'سَمَكَة',
+        svg: 'samaka',
+        syllables: [
+          { display: 'سَـ', speak: 'سَ' },
+          { display: 'ـمَـ', speak: 'مَ' },
+          { display: 'ـكَـ', speak: 'كَ' },
+          { display: 'ـة', speak: 'ة' }
+        ],
+        shuffledOrder: [1, 3, 0, 2]
+      },
+      {
+        id: 'match-kitab',
+        type: 'listen-match',
+        label: 'نشاط إضافي 2',
+        title: 'اقرئي المقاطع واستمعي، ثم اختاري الصورة المناسبة',
+        word: 'كِتَاب',
+        speakWord: 'كِتاب',
+        syllables: ['كِـ', 'ـتَا', 'ب'],
+        choices: [
+          { id: 'hadiqa', label: 'حَدِيقَة', svg: 'hadiqa', isCorrect: false },
+          { id: 'kitab', label: 'كِتَاب', svg: 'kitab', isCorrect: true },
+          { id: 'samaka', label: 'سَمَكَة', svg: 'samaka', isCorrect: false }
+        ]
+      },
+      {
+        id: 'match-hadiqa',
+        type: 'listen-match',
+        label: 'نشاط إضافي 3',
+        title: 'استمعي للكلمة، ثم اختاري البطاقة الصحيحة',
+        word: 'حَدِيقَة',
+        speakWord: 'حَدِيقَة',
+        syllables: ['حَـ', 'ـدِيـ', 'ـقَـ', 'ـة'],
+        choices: [
+          { id: 'samaka', label: 'سَمَكَة', svg: 'samaka', isCorrect: false },
+          { id: 'kitab', label: 'كِتَاب', svg: 'kitab', isCorrect: false },
+          { id: 'hadiqa', label: 'حَدِيقَة', svg: 'hadiqa', isCorrect: true }
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 4. حالة التطبيق (State Management)
+     * =========================================================================
+     */
+    const State = {
+      screen: 'welcome', // 'welcome' | 'activity' | 'results'
+      currentIndex: 0,
+      stars: 0,
+      solvedIds: new Set(), // الأنشطة التي تم حلها بنجاح
+      isLargeText: false,
+      isSlowSpeech: true,
+      // حالة نشاط التركيب الحالي
+      buildSelected: []
+    };
+
+    const appEl = document.getElementById('app-container');
+    const topBarEl = document.getElementById('top-bar');
+    const starCountEl = document.getElementById('star-count');
+    const stepLabelEl = document.getElementById('step-label');
+    const stepPercentEl = document.getElementById('step-percent');
+    const progressFillEl = document.getElementById('progress-fill');
+
+    // إظهار رسالة سريعة لطيفة
+    let toastTimeout = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    // تحديث الشريط العلوي
+    function updateTopBar() {
+      if (State.screen === 'welcome') {
+        topBarEl.classList.add('hidden');
+        return;
+      }
+      topBarEl.classList.remove('hidden');
+      starCountEl.textContent = State.stars;
+
+      if (State.screen === 'results') {
+        stepLabelEl.textContent = 'النتيجة النهائية';
+        stepPercentEl.textContent = '100%';
+        progressFillEl.style.width = '100%';
+      } else {
+        const total = ACTIVITIES.length;
+        const current = State.currentIndex + 1;
+        const percent = Math.round((State.currentIndex / total) * 100);
+        stepLabelEl.textContent = `النشاط ${current} من ${total}`;
+        stepPercentEl.textContent = `${percent}%`;
+        progressFillEl.style.width = `${percent}%`;
+      }
+    }
+
+    // إضافة نجمة عند النجاح في نشاط لأول مرة
+    function awardStarForActivity(activityId) {
+      if (!State.solvedIds.has(activityId)) {
+        State.solvedIds.add(activityId);
+        State.stars += 1;
+        starCountEl.textContent = State.stars;
+        starCountEl.parentElement.classList.add('animate-star');
+        setTimeout(() => starCountEl.parentElement.classList.remove('animate-star'), 600);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. دوال عرض الشاشات (Render Functions)
+     * =========================================================================
+     */
+    function render() {
+      AudioManager.stopAll();
+      updateTopBar();
+
+      if (State.screen === 'welcome') {
+        renderWelcome();
+      } else if (State.screen === 'activity') {
+        const act = ACTIVITIES[State.currentIndex];
+        if (act.type === 'explore') renderExploreActivity(act);
+        else if (act.type === 'build') renderBuildActivity(act);
+        else if (act.type === 'mcq') renderMcqActivity(act);
+        else if (act.type === 'listen-match') renderListenMatchActivity(act);
+      } else if (State.screen === 'results') {
+        renderResults();
+      }
+    }
+
+    // --- شاشة الترحيب ---
+    function renderWelcome() {
+      appEl.innerHTML = `
+        <section class="bg-white rounded-3xl shadow-sm border-2 border-stone-200/80 p-8 sm:p-12 text-center animate-pop max-w-xl mx-auto w-full">
+          <div class="mb-4">${SVGs.welcome}</div>
+
+          <h1 class="scaled-title font-extrabold text-teal-800 mb-3">
+            أقرأ وأكتشف
+          </h1>
+
+          <p class="scaled-body text-slate-600 mb-8 max-w-md mx-auto">
+            أهلاً بكِ يا بطلة! هيا نكتشف مقاطع الكلمات ونقرأها معاً بخطوات سهلة وممتعة.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button id="start-btn" class="btn-touch w-full sm:w-auto px-10 py-4 bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-2xl rounded-2xl shadow-md flex items-center justify-center gap-3">
+              <span>ابدئي</span>
+              <span class="text-xl">⬅️</span>
+            </button>
+
+            <button id="welcome-listen-btn" class="btn-touch w-full sm:w-auto px-6 py-4 bg-amber-50 hover:bg-amber-100 text-amber-800 border-2 border-amber-200 font-bold text-xl rounded-2xl flex items-center justify-center gap-2">
+              <span>🔊</span>
+              <span>استمعي</span>
+            </button>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('start-btn').addEventListener('click', () => {
+        AudioManager.playTap();
+        State.screen = 'activity';
+        State.currentIndex = 0;
+        render();
+      });
+
+      document.getElementById('welcome-listen-btn').addEventListener('click', () => {
+        AudioManager.playTap();
+        AudioManager.speak('أهلاً بكِ في تطبيق أقرأ وأكتشف! اضغطي على زر ابدئي لنبدأ معاً.');
+      });
+    }
+
+    // --- شاشة نشاط استكشاف الكلمة (كِتاب) ---
+    function renderExploreActivity(act) {
+      appEl.innerHTML = `
+        <section class="bg-white rounded-3xl shadow-sm border-2 border-stone-200/80 p-6 sm:p-8 text-center animate-pop w-full">
+          <span class="inline-block px-4 py-1 rounded-full bg-teal-50 text-teal-700 font-bold text-sm mb-3">
+            ${act.label}
+          </span>
+
+          <h2 class="scaled-title font-extrabold text-slate-800 mb-5">
+            ${act.title}
+          </h2>
+
+          <!-- صورة الكلمة -->
+          <div class="mb-4">${SVGs[act.svg]}</div>
+
+          <!-- الكلمة كاملة بالتشكيل -->
+          <div class="mb-6">
+            <div class="inline-block px-8 py-3 rounded-2xl bg-stone-50 border-2 border-stone-200">
+              <span class="scaled-word font-extrabold text-slate-800">${act.word}</span>
+            </div>
+          </div>
+
+          <!-- أزرار الاستماع الحقيقية -->
+          <div class="flex flex-wrap items-center justify-center gap-3 mb-7">
+            <button id="listen-word-btn" class="btn-touch px-6 py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xl rounded-2xl shadow-sm flex items-center gap-2">
+              <span>🔊</span>
+              <span>استمعي للكلمة</span>
+            </button>
+
+            <button id="listen-syllables-btn" class="btn-touch px-6 py-3.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 font-bold text-xl rounded-2xl flex items-center gap-2">
+              <span>🎵</span>
+              <span>استمعي للمقاطع</span>
+            </button>
+          </div>
+
+          <!-- تقسيم المقاطع الصوتية والبصرية -->
+          <p class="text-slate-500 font-bold text-base mb-3">اضغطي على أي مقطع لسماع صوته:</p>
+          <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-8">
+            ${act.syllables.map((s, idx) => `
+              <button
+                id="explore-syl-${idx}"
+                data-idx="${idx}"
+                class="syl-btn btn-touch syl-${idx % 4} border-2 rounded-2xl px-6 py-4 min-w-[92px] shadow-sm hover:scale-105 transition-transform flex flex-col items-center gap-1"
+              >
+                <span class="scaled-syllable font-extrabold">${s.display}</span>
+                <span class="text-xs font-bold opacity-75">🔊 استمعي</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- أزرار التحكم السفلية -->
+          <div class="flex items-center justify-between pt-4 border-t border-stone-100 gap-3">
+            <button id="retry-btn" class="btn-touch px-5 py-3 bg-stone-100 hover:bg-stone-200 text-slate-700 font-bold text-lg rounded-2xl">
+              🔄 إعادة الاستماع
+            </button>
+            <button id="next-btn" class="btn-touch px-8 py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xl rounded-2xl shadow-sm">
+              التالي ⬅️
+            </button>
+          </div>
+        </section>
+      `;
+
+      // احتساب النجمة تلقائياً عند استكشاف الكلمة والاستماع لها
+      const markExplored = () => awardStarForActivity(act.id);
+
+      document.getElementById('listen-word-btn').addEventListener('click', () => {
+        AudioManager.playTap();
+        AudioManager.speak(act.speakWord);
+        markExplored();
+      });
+
+      document.getElementById('listen-syllables-btn').addEventListener('click', () => {
+        AudioManager.playTap();
+        AudioManager.speakSyllablesSequence(act.syllables, act.speakWord, 'explore-syl');
+        markExplored();
+      });
+
+      document.querySelectorAll('.syl-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.idx);
+          AudioManager.playTap();
+          btn.classList.add('speaking-active');
+          AudioManager.speak(act.syllables[i].speak, () => {
+            btn.classList.remove('speaking-active');
+          });
+          markExplored();
+        });
+      });
+
+      document.getElementById('retry-btn').addEventListener('click', () => {
+        AudioManager.playTap();
+        AudioManager.speakSyllablesSequence(act.syllables, act.speakWord, 'explore-syl');
+        markExplored();
+      });
+
+      document.getElementById('next-btn').addEventListener('click', () => {
+        AudioManager.playTap();
+        markExplored();
+        goToNext();
+      });
+    }
+
+    // --- شاشة نشاط تركيب الكلمات (مَدْرَسَة / سَمَكَة) ---
+    function renderBuildActivity(act) {
+      State.buildSelected = [];
+
+      appEl.innerHTML = `
+        <section class="bg-white rounded-3xl shadow-sm border-2 border-stone-200/80 p-6 sm:p-8 text-center animate-pop w-full">
+          <span class="inline-block px-4 py-1 rounded-full bg-amber-50 text-amber-800 font-bold text-sm mb-3">
+            ${act.label}
+          </span>
+
+          <h2 class="scaled-title font-extrabold text-slate-800 mb-4">
+            ${act.title}
+          </h2>
+
+          <!-- الصورة + زر استمعي -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
+            <div>${SVGs[act.svg]}</div>
+            <button id="listen-btn" class="btn-touch px-6 py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xl rounded-2xl shadow-sm flex items-center gap-2">
+              <span>🔊</span>
+              <span>استمعي</span>
+            </button>
+          </div>
+
+          <!-- خانات تركيب الكلمة -->
+          <p class="text-slate-500 font-bold text-base mb-2">اضغطي على المقاطع بالترتيب الصحيح:</p>
+          <div id="answer-slots" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 min-h-[84px] p-4 rounded-2xl bg-stone-50 border-2 border-dashed border-stone-300 mb-6">
+            <!-- يتم ملؤها بالمقاطع المختارة -->
+          </div>
+
+          <!-- المقاطع المبعثرة للاختيار -->
+          <div id="syllable-bank" class="flex flex-wrap items-center justify-center gap-3 mb-6">
+            <!-- أزرار المقاطع -->
+          </div>
+
+          <!-- منطقة التغذية الراجعة الفورية -->
+          <div id="feedback-area" class="min-h-[68px] flex items-center justify-center mb-4"></div>
+
+          <!-- أزرار إعادة المحاولة والتالي -->
+          <div class="flex items-center justify-between pt-4 border-t border-stone-100 gap-3">
+            <button id="retry-btn" class="btn-touch px-5 py-3 bg-stone-100 hover:bg-stone-200 text-slate-700 font-bold text-lg rounded-2xl">
+              🔄 إعادة المحاولة
+            </button>
+            <button id="next-btn" class="btn-touch px-8 py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xl rounded-2xl shadow-sm">
+              التالي ⬅️
+            </button>
+          </div>
+        </section>
+      `;
+
+      const slotsEl = document.getElementById('answer-slots');
+      const bankEl = document.getElementById('syllable-bank');
+      const feedbackEl = document.getElementById('feedback-area');
+
+      function drawBuildUI() {
+        // رسم خانات الإجابة
+        slotsEl.innerHTML = act.syllables.map((_, slotIdx) => {
+          const chosenIdx = State.buildSelected[slotIdx];
+          if (chosenIdx !== undefined) {
+            const syl = act.syllables[chosenIdx];
+            return `
+              <button data-remove="${slotIdx}" class="remove-syl btn-touch syl-${chosenIdx % 4} border-2 rounded-2xl px-5 py-3 min-w-[76px] font-extrabold scaled-syllable shadow-sm animate-pop" title="اضغطي للإزالة">
+                ${syl.display}
+              </button>
+            `;
+          }
+          return `
+            <div class="w-[76px] h-[66px] rounded-2xl border-2 border-dashed border-stone-300 bg-white flex items-center justify-center text-stone-300 font-bold text-xl">
+              ${slotIdx + 1}
+            </div>
+          `;
+        }).join('');
+
+        // رسم بنك المقاطع
+        bankEl.innerHTML = act.shuffledOrder.map(origIdx => {
+          const isUsed = State.buildSelected.includes(origIdx);
+          const syl = act.syllables[origIdx];
+          return `
+            <button
+              data-pick="${origIdx}"
+              ${isUsed ? 'disabled' : ''}
+              class="pick-syl btn-touch syl-${origIdx % 4} border-2 rounded-2xl px-6 py-3.5 min-w-[84px] font-extrabold scaled-syllable shadow-sm ${isUsed ? 'opacity-25 cursor-not-allowed scale-95' : 'hover:scale-105'}"
+            >
+              ${syl.display}
+            </button>
+          `;
+        }).join('');
+
+        // أحداث اختيار مقطع
+        document.querySelectorAll('.pick-syl').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.pick);
+            if (State.buildSelected.includes(idx)) return;
+            AudioManager.playTap();
+            AudioManager.speak(act.syllables[idx].speak);
+            State.buildSelected.push(idx);
+            feedbackEl.innerHTML = '';
+            drawBuildUI();
+            checkBuildAnswer();
+          });
+        });
+
+        // أحداث إزالة مقطع عند الضغط عليه داخل خانات الإجابة
+        document.querySelectorAll('.remove-syl').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pos = Number(btn.dataset.remove);
+            AudioManager.playTap();
+            State.buildSelected.splice(pos, 1);
+            feedbackEl.innerHTML = '';
+            drawBuildUI();
+          });
+        });
+      }
+
+      function checkBuildAnswer() {
+        if (State.buildSelected.length < act.syllables.length) return;
+
+        const isCorrect = State.buildSelected.every((val, i) => val === i);
+        if (isCorrect) {
+          AudioManager.playSuccess();
+          awardStarForActivity(act.id);
+          setTimeout(() => AudioManager.speak(act.speakWord), 350);
+
+          feedbackEl.innerHTML = `
+            <div class="bg-emerald-50 border-2 border-emerald-200 text-emerald-800 px-6 py-3.5 rounded-2xl font-extrabold text-xl flex items-center gap-3 animate-pop">
+              <span class="text-3xl animate-star">⭐</span>
+              <span>رائعة! كوّنتِ كلمة «${act.word}» بنجاح!</span>
+            </div>
+          `;
+        } else {
+          AudioManager.playGentleRetry();
+          feedbackEl.innerHTML = `
+            <div class="bg-amber-50 border-2 border-amber-200 text-amber-900 px-6 py-3.5 rounded-2xl font-bold text-lg flex items-center gap-2 animate-pop">
+              <span>💛</span>
+              <span>محاولة جميلة! استمعي للكلمة واضغطي على «إعادة المحاولة» لترتيبها من جديد.</span>
+            </div>
+          `;
+        }
+      }
+
+      document.getElementById('listen-btn').addEventListener('click', () => {
+        AudioManager.playTap();
+        AudioManager.speak(act.speakWord);
+      });
+
+      document.getElementById('retry-btn').addEventListener('click', () => {
+        AudioManager.playTap();
+        State.buildSelected = [];
+        feedbackEl.innerHTML = '';
+        drawBuildUI();
+      });
+
+      document.getElementById('next-btn').addEventListener('click', () => {
+        AudioManager.playTap();
+        goToNext();
+      });
+
+      drawBuildUI();
+    }
+
+    // --- شاشة نشاط اختيار الإجابة (حَديقة) ---
+    function renderMcqActivity(act) {
+      appEl.innerHTML = `
+        <section class="bg-white rounded-3xl shadow-sm border-2 border-stone-200/80 p-6 sm:p-8 text-center animate-pop w-full">
+          <span class="inline-block px-4 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-sm mb-3">
+            ${act.label}
+          </span>
+
+          <h2 class="scaled-title font-extrabold text-slate-800 mb-4">
+            ${act.title}
+          </h2>
+
+          <!-- صورة حديقة + زر استمعي -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
+            <div>${SVGs[act.svg]}</div>
+            <div class="flex flex-col items-center gap-2">
+              <span class="scaled-word font-extrabold text-teal-800">${act.word}</span>
+              <button id="listen-btn" class="btn-touch px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xl rounded-2xl shadow-sm flex items-center gap-2">
+                <span>🔊</span>
+                <span>استمعي</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- الخيارات المتعددة -->
+          <div id="mcq-options" class="grid grid-cols-1 gap-3.5 max-w-lg mx-auto mb-6">
+            ${act.options.map((opt, idx) => `
+              <button
+                data-idx="${idx}"
+                class="mcq-btn btn-touch w-full p-4 rounded-2xl border-2 border-stone-200 bg-stone-50 hover:bg-teal-50 hover:border-teal-300 flex flex-wrap items-center justify-center gap-2.5 transition-all"
+              >
+                ${opt.parts.map((p, pIdx) => `
+                  <span class="syl-${pIdx % 4} border px-4 py-1.5 rounded-xl font-extrabold text-2xl">${p}</span>
+                `).join('<span class="text-stone-400 font-bold">+</span>')}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- منطقة التغذية الراجعة -->
+          <div id="feedback-area" class="min-h-[68px] flex items-center justify-center mb-4"></div>
+
+          <!-- أزرار التحكم -->
+          <div class="flex items-center justify-between pt-4 border-t border-stone-100 gap-3">
+            <button id="retry-btn" class="btn-touch px-5 py-3 bg-stone-100 hover:bg-stone-200 text-slate-700 font-bold text-lg rounded-2xl">
+              🔄 إعادة المحاولة
+            </button>
+            <button id="next-btn" class="btn-touch px-8 py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xl rounded-2xl shadow-sm">
+              التالي ⬅️
+            </button>
+          </div>
+        </section>
+      `;
+
+      const feedbackEl = document.getElementById('feedback-area');
+      const buttons = document.querySelectorAll('.mcq-btn');
+
+      function resetOptionsStyle() {
+        buttons.forEach(b => {
+          b.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-amber-400', 'bg-amber-50');
+          b.classList.add('border-stone-200', 'bg-stone-50');
+        });
+      }
+
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          const choice = act.options[idx];
+          resetOptionsStyle();
+
+          if (choice.isCorrect) {
+            btn.classList.remove('border-stone-200', 'bg-stone-50');
+            btn.classList.add('border-emerald-500', 'bg-emerald-50');
+            AudioManager.playSuccess();
+            awardStarForActivity(act.id);
+            setTimeout(() => AudioManager.speak(act.speakWord), 350);
+
+            feedbackEl.innerHTML = `
+              <div class="bg-emerald-50 border-2 border-emerald-200 text-emerald-800 px-6 py-3.5 rounded-2xl font-extrabold text-xl flex items-center gap-3 animate-pop">
+                <span class="text-3xl animate-star">⭐</span>
+                <span>أحسنتِ يا مبدعة! إجابة صحيحة!</span>
+              </div>
+            `;
+          } else {
+            btn.classList.remove('border-stone-200', 'bg-stone-50');
+            btn.classList.add('border-amber-400', 'bg-amber-50');
+            AudioManager.playGentleRetry();
+
+            feedbackEl.innerHTML = `
+              <div class="bg-amber-50 border-2 border-amber-200 text-amber-900 px-5 py-3.5 rounded-2xl font-bold text-lg animate-pop">
+                ${act.retryHint}
+              </div>
+            `;
+          }
+        });
+      });
+
+      document.getElementById('listen-btn').addEventListener('click', () => {
+        AudioManager.playTap();
+        AudioManager.speak(act.speakWord);
+      });
+
+      document.getElementById('retry-btn').addEventListener('click', () => {
+        AudioManager.playTap();
+        resetOptionsStyle();
+        feedbackEl.innerHTML = '';
+      });
+
+      document.getElementById('next-btn').addEventListener('click', () => {
+        AudioManager.playTap();
+        goToNext();
+      });
+    }
+
+    // --- شاشة نشاط إضافي: الاستماع وقراءة المقاطع واختيار الصورة/البطاقة ---
+    function renderListenMatchActivity(act) {
+      appEl.innerHTML = `
+        <section class="bg-white rounded-3xl shadow-sm border-2 border-stone-200/80 p-6 sm:p-8 text-center animate-pop w-full">
+          <span class="inline-block px-4 py-1 rounded-full bg-purple-50 text-purple-700 font-bold text-sm mb-3">
+            ${act.label}
+          </span>
+
+          <h2 class="scaled-title font-extrabold text-slate-800 mb-5">
+            ${act.title}
+          </h2>
+
+          <!-- عرض المقاطع + زر استمعي -->
+          <div class="bg-stone-50 border-2 border-stone-200 rounded-2xl p-5 mb-6 inline-flex flex-col items-center gap-4">
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              ${act.syllables.map((p, idx) => `
+                <span class="syl-${idx % 4} border-2 px-5 py-2 rounded-2xl font-extrabold scaled-syllable">${p}</span>
+              `).join('')}
+            </div>
+
+            <button id="listen-btn" class="btn-touch px-7 py-3 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xl rounded-2xl shadow-sm flex items-center gap-2">
+              <span>🔊</span>
+              <span>استمعي</span>
+            </button>
+          </div>
+
+          <!-- خيارات البطاقات المصورة -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            ${act.choices.map((c, idx) => `
+              <button
+                data-idx="${idx}"
+                class="match-btn btn-touch p-4 rounded-2xl border-2 border-stone-200 bg-white hover:border-teal-400 hover:bg-teal-50/40 flex flex-col items-center gap-2 shadow-sm transition-all"
+              >
+                <div class="scale-90">${SVGs[c.svg]}</div>
+                <span class="font-extrabold text-2xl text-slate-800">${c.label}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- التغذية الراجعة -->
+          <div id="feedback-area" class="min-h-[68px] flex items-center justify-center mb-4"></div>
+
+          <!-- أزرار التحكم -->
+          <div class="flex items-center justify-between pt-4 border-t border-stone-100 gap-3">
+            <button id="retry-btn" class="btn-touch px-5 py-3 bg-stone-100 hover:bg-stone-200 text-slate-700 font-bold text-lg rounded-2xl">
+              🔄 إعادة المحاولة
+            </button>
+            <button id="next-btn" class="btn-touch px-8 py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xl rounded-2xl shadow-sm">
+              ${State.currentIndex === ACTIVITIES.length - 1 ? 'عرض النتيجة 🏆' : 'التالي ⬅️'}
+            </button>
+          </div>
+        </section>
+      `;
+
+      const feedbackEl = document.getElementById('feedback-area');
+      const cards = document.querySelectorAll('.match-btn');
+
+      function resetCards() {
+        cards.forEach(c => {
+          c.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-amber-400', 'bg-amber-50');
+          c.classList.add('border-stone-200', 'bg-white');
+        });
+      }
+
+      cards.forEach(card => {
+        card.addEventListener('click', () => {
+          const idx = Number(card.dataset.idx);
+          const choice = act.choices[idx];
+          resetCards();
+
+          if (choice.isCorrect) {
+            card.classList.remove('border-stone-200', 'bg-white');
+            card.classList.add('border-emerald-500', 'bg-emerald-50');
+            AudioManager.playSuccess();
+            awardStarForActivity(act.id);
+            setTimeout(() => AudioManager.speak(act.speakWord), 350);
+
+            feedbackEl.innerHTML = `
+              <div class="bg-emerald-50 border-2 border-emerald-200 text-emerald-800 px-6 py-3.5 rounded-2xl font-extrabold text-xl flex items-center gap-3 animate-pop">
+                <span class="text-3xl animate-star">⭐</span>
+                <span>ممتازة! هذه بالفعل كلمة «${act.word}»!</span>
+              </div>
+            `;
+          } else {
+            card.classList.remove('border-stone-200', 'bg-white');
+            card.classList.add('border-amber-400', 'bg-amber-50');
+            AudioManager.playGentleRetry();
+
+            feedbackEl.innerHTML = `
+              <div class="bg-amber-50 border-2 border-amber-200 text-amber-900 px-5 py-3.5 rounded-2xl font-bold text-lg animate-pop">
+                <span>💛 قريبة جداً! استمعي للكلمة مرة أخرى ثم اختاري الصورة المناسبة.</span>
+              </div>
+            `;
+          }
+        });
+      });
+
+      document.getElementById('listen-btn').addEventListener('click', () => {
+        AudioManager.playTap();
+        AudioManager.speak(act.speakWord);
+      });
+
+      document.getElementById('retry-btn').addEventListener('click', () => {
+        AudioManager.playTap();
+        resetCards();
+        feedbackEl.innerHTML = '';
+      });
+
+      document.getElementById('next-btn').addEventListener('click', () => {
+        AudioManager.playTap();
+        goToNext();
+      });
+    }
+
+    // --- شاشة النتيجة النهائية والتشجيع ---
+    function renderResults() {
+      const total = ACTIVITIES.length;
+      const correctCount = State.solvedIds.size;
+
+      let praiseTitle = 'أنتِ قارئة رائعة يا بطلة!';
+      let praiseText = 'لقد بذلتِ جهداً جميلاً وتعلّمتِ تحليل وقراءة الكلمات بكل ثقة. استمري في التألق!';
+      if (correctCount < total && correctCount > 0) {
+        praiseTitle = 'تقدّم رائع ومجهود جميل!';
+        praiseText = 'أنجزتِ الكثير من الأنشطة بنجاح، ويمكنكِ دائماً المحاولة مرة أخرى لجمع كل النجوم!';
+      } else if (correctCount === 0) {
+        praiseTitle = 'بداية جميلة في رحلة القراءة!';
+        praiseText = 'التعلم يحتاج إلى تكرار وهدوء، جرّبي الأنشطة مرة أخرى وستجمعين الكثير من النجوم!';
+      }
+
+      AudioManager.playCelebration();
+
+      appEl.innerHTML = `
+        <section class="bg-white rounded-3xl shadow-sm border-2 border-stone-200/80 p-8 sm:p-10 text-center animate-pop max-w-xl mx-auto w-full">
+          <div class="mb-4">${SVGs.trophy}</div>
+
+          <h2 class="scaled-title font-extrabold text-teal-800 mb-3">
+            ${praiseTitle}
+          </h2>
+
+          <!-- عرض النجوم المكتسبة -->
+          <div class="flex items-center justify-center gap-2 my-5">
+            ${Array.from({ length: total }).map((_, i) => `
+              <span class="text-4xl ${i < correctCount ? 'animate-star' : 'opacity-25 grayscale'}">⭐</span>
+            `).join('')}
+          </div>
+
+          <!-- ملخص النتيجة -->
+          <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-5 mb-6">
+            <p class="text-slate-600 font-bold text-lg mb-1">عدد الإجابات الصحيحة والأنشطة المكتملة</p>
+            <p class="text-4xl font-extrabold text-teal-800">${correctCount} من ${total}</p>
+          </div>
+
+          <p class="scaled-body text-slate-600 mb-8">
+            ${praiseText}
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button id="listen-result-btn" class="btn-touch w-full sm:w-auto px-6 py-3.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 font-bold text-xl rounded-2xl flex items-center justify-center gap-2">
+              <span>🔊</span>
+              <span>استمعي للنتيجة</span>
+            </button>
+
+            <button id="restart-btn" class="btn-touch w-full sm:w-auto px-8 py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xl rounded-2xl shadow-sm">
+              🔄 ابدئي من جديد
+            </button>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('listen-result-btn').addEventListener('click', () => {
+        AudioManager.playTap();
+        AudioManager.speak(`${praiseTitle} حصلتِ على ${correctCount} من ${total}. ${praiseText}`);
+      });
+
+      document.getElementById('restart-btn').addEventListener('click', () => {
+        AudioManager.playTap();
+        State.currentIndex = 0;
+        State.stars = 0;
+        State.solvedIds.clear();
+        State.screen = 'welcome';
+        render();
+      });
+    }
+
+    // الانتقال إلى النشاط التالي أو شاشة النتائج
+    function goToNext() {
+      if (State.currentIndex < ACTIVITIES.length - 1) {
+        State.currentIndex += 1;
+        render();
+      } else {
+        State.screen = 'results';
+        render();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. تهيئة أزرار الشريط العلوي وتشغيل التطبيق
+     * =========================================================================
+     */
+    document.getElementById('home-btn').addEventListener('click', () => {
+      AudioManager.playTap();
+      State.screen = 'welcome';
+      render();
+    });
+
+    document.getElementById('speed-toggle').addEventListener('click', (e) => {
+      AudioManager.playTap();
+      State.isSlowSpeech = !State.isSlowSpeech;
+      AudioManager.speechRate = State.isSlowSpeech ? 0.75 : 0.98;
+      e.currentTarget.textContent = State.isSlowSpeech ? '🐢 بطيء' : '🐇 عادي';
+      showToast(State.isSlowSpeech ? 'تم تفعيل النطق البطيء والواضح' : 'تم تفعيل النطق بالسرعة العادية');
+    });
+
+    document.getElementById('font-toggle').addEventListener('click', (e) => {
+      AudioManager.playTap();
+      State.isLargeText = !State.isLargeText;
+      document.body.classList.toggle('large-text', State.isLargeText);
+      e.currentTarget.textContent = State.isLargeText ? 'أ-' : 'أ+';
+      showToast(State.isLargeText ? 'تم تكبير حجم الخط' : 'تمت إعادة الخط للحجم الطبيعي');
+    });
+
+    // تشغيل محرك الصوت وعرض صفحة الترحيب عند التحميل
+    window.addEventListener('DOMContentLoaded', () => {
+      AudioManager.init();
+      render();
+    });
+  </script>
+</body>
+</html>
